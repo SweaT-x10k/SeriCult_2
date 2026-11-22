@@ -1,0 +1,9 @@
+numpy
+pandas
+scikit-learn
+joblib
+shap
+statsmodels
+matplotlib
+seaborn
+pytest

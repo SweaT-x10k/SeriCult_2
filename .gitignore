@@ -1,0 +1,27 @@
+# model file is rebuilt by the notebook or by `python sericult_app/train.py`
+*.joblib
+
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# virtual environments
+.venv/
+venv/
+v/
+env/
+
+# editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# old experiments, not part of the project
+app.py
+
+# old versions
+SeriCult_old.ipynb
+sericult_app/sericult.py
