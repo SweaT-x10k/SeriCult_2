@@ -226,12 +226,14 @@ def find_best(base, free, target="cocoon_weight", n=6000, seed=0):
 
 
 def load_results():
-    """Tables saved by the notebook for the app's results tab. Returns {} for any that are missing."""
-    d = _models_dir()
+    """Tables saved by the notebook for the app's results tab. Looks in both model folders
+    (next to this file and in the project root). Returns {} for any that are missing."""
     out = {}
     for key, name in (("comparison", "model_comparison.csv"), ("targets", "target_metrics.csv"),
                       ("learning", "learning_curve.csv")):
-        f = d / name
-        if f.exists():
-            out[key] = pd.read_csv(f)
+        for d in (HERE / "models", HERE.parent / "models"):
+            f = d / name
+            if f.exists():
+                out[key] = pd.read_csv(f)
+                break
     return out
