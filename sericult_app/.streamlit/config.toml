@@ -1,0 +1,47 @@
+[theme]
+base = "light"
+baseRadius = "small"
+
+[theme.light]
+primaryColor = "#36536C"
+backgroundColor = "#F3F5F8"
+secondaryBackgroundColor = "#E9EDF1"
+textColor = "#203548"
+borderColor = "#9AAFC2"
+linkColor = "#36536C"
+chartCategoricalColors = ["#36536C", "#526E86", "#7D9AB3", "#B7C6D4"]
+chartSequentialColors = ["#F3F5F8", "#D8E0E7", "#B7C6D4", "#7D9AB3", "#526E86", "#36536C"]
+greenColor = "#526E86"
+greenTextColor = "#203548"
+greenBackgroundColor = "#D8E0E7"
+orangeColor = "#526E86"
+orangeTextColor = "#203548"
+orangeBackgroundColor = "#CAD5DF"
+redColor = "#36536C"
+redTextColor = "#203548"
+redBackgroundColor = "#CAD5DF"
+blueColor = "#36536C"
+blueTextColor = "#203548"
+blueBackgroundColor = "#D8E0E7"
+
+[theme.dark]
+primaryColor = "#9DBCD4"
+backgroundColor = "#101923"
+secondaryBackgroundColor = "#182635"
+textColor = "#E9EDF1"
+borderColor = "#40586D"
+linkColor = "#ADC9DF"
+chartCategoricalColors = ["#ADC9DF", "#7D9AB3", "#D8E0E7", "#526E86"]
+chartSequentialColors = ["#182635", "#31495E", "#526E86", "#7D9AB3", "#B7C6D4", "#E9EDF1"]
+greenColor = "#ADC9DF"
+greenTextColor = "#D8E0E7"
+greenBackgroundColor = "#22384B"
+orangeColor = "#B7C6D4"
+orangeTextColor = "#E9EDF1"
+orangeBackgroundColor = "#2B3E50"
+redColor = "#B7C6D4"
+redTextColor = "#E9EDF1"
+redBackgroundColor = "#2B3E50"
+blueColor = "#ADC9DF"
+blueTextColor = "#D8E0E7"
+blueBackgroundColor = "#22384B"

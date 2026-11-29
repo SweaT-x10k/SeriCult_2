@@ -1,0 +1,78 @@
+<style>
+  /* Content-height frames can round down a fractional SVG height. */
+  html, body { margin: 0; overflow: hidden; }
+  svg { display: block; width: 100%; height: auto; border-radius: 4px; }
+  [data-sericult-theme="dark"] svg image { filter: invert(1) hue-rotate(180deg) brightness(1.45); }
+  [id^="chart-bar-"] { transform-box: fill-box; transform-origin: left center; }
+  [id^="chart-bar-negative-"] { transform-origin: right center; }
+</style>
+<script>
+(() => {
+  const chart = document.querySelector('svg');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  // Observe the frame in the dashboard's scroll container when it is accessible.
+  const frame = window.frameElement;
+  const view = frame?.ownerDocument.defaultView ?? window;
+  if (motion.matches || !view.IntersectionObserver) return;
+
+  const bars = [...chart.querySelectorAll('[id^="chart-bar-"]')].reverse();
+  const traces = [...chart.querySelectorAll('[id^="chart-trace-"]')];
+  const namespace = chart.namespaceURI;
+  const create = tag => document.createElementNS(namespace, tag);
+  const clip = create('clipPath');
+  const sweep = create('rect');
+  clip.id = 'chart-sweep';
+  sweep.setAttribute('x', __PLOT_LEFT__ - 1);
+  sweep.setAttribute('height', chart.viewBox.baseVal.height);
+  sweep.setAttribute('width', 0);
+  clip.append(sweep);
+  chart.prepend(clip);
+
+  // Keep Matplotlib's original clipping and the layering of the plotted series.
+  for (const trace of traces) {
+    const layer = create('g');
+    layer.setAttribute('clip-path', 'url(#chart-sweep)');
+    trace.replaceWith(layer);
+    layer.append(trace);
+  }
+  for (const bar of bars) bar.style.transform = 'scaleX(0)';
+
+  const cascade = 42;
+  const growth = 520;
+  const duration = traces.length ? 880 : growth + Math.max(0, bars.length - 1) * cascade;
+  const width = __PLOT_WIDTH__ + 2;
+  let start;
+  function paint(now) {
+    start ??= now;
+    const elapsed = motion.matches ? duration : now - start;
+    for (const [index, bar] of bars.entries()) {
+      const t = Math.min(1, Math.max(0, (elapsed - index * cascade) / growth));
+      bar.style.transform = `scaleX(${1 - (1 - t) ** 3})`;
+    }
+    if (traces.length) {
+      const t = Math.min(1, elapsed / duration);
+      sweep.setAttribute('width', width * (t * t * (3 - 2 * t)));
+    }
+    if (elapsed < duration) requestAnimationFrame(paint);
+  }
+
+  const target = frame ?? chart;
+  function stopWatching() {
+    observer.disconnect();
+    view.removeEventListener('scroll', startIfVisible, true);
+    window.removeEventListener('pagehide', stopWatching);
+  }
+  function startIfVisible() {
+    const {top, bottom, height} = target.getBoundingClientRect();
+    const overlap = Math.min(bottom, view.innerHeight) - Math.max(top, 0);
+    if (!height || overlap < Math.min(height * .12, 96)) return;
+    stopWatching();
+    requestAnimationFrame(paint);
+  }
+  const observer = new view.IntersectionObserver(startIfVisible, {threshold: 0.12});
+  observer.observe(target);
+  view.addEventListener('scroll', startIfVisible, {capture: true, passive: true});
+  window.addEventListener('pagehide', stopWatching, {once: true});
+  startIfVisible();
+})();
+</script>

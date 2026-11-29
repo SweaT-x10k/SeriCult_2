@@ -1,5 +1,6 @@
 numpy
 pandas
+Pillow
 scikit-learn
 joblib
 shap
@@ -7,4 +8,4 @@ statsmodels
 matplotlib
 seaborn
 pytest
-streamlit
+streamlit>=1.64

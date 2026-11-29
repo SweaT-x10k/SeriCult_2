@@ -1,0 +1,97 @@
+{
+  "comparison": [
+    {
+      "Model": "Linear",
+      "R2": 0.4027,
+      "MAE": 0.17,
+      "RMSE": 0.2137,
+      "CV R2": 0.3904
+    },
+    {
+      "Model": "Ridge",
+      "R2": 0.4027,
+      "MAE": 0.17,
+      "RMSE": 0.2137,
+      "CV R2": 0.3904
+    },
+    {
+      "Model": "Lasso (0.01)",
+      "R2": 0.3998,
+      "MAE": 0.1709,
+      "RMSE": 0.2143,
+      "CV R2": 0.39
+    },
+    {
+      "Model": "Decision Tree",
+      "R2": 0.7414,
+      "MAE": 0.1116,
+      "RMSE": 0.1406,
+      "CV R2": 0.6931
+    },
+    {
+      "Model": "Random Forest",
+      "R2": 0.858,
+      "MAE": 0.0827,
+      "RMSE": 0.1042,
+      "CV R2": 0.8583
+    },
+    {
+      "Model": "Random Forest (tuned)",
+      "R2": 0.8591,
+      "MAE": 0.0824,
+      "RMSE": 0.1038,
+      "CV R2": 0.8602
+    },
+    {
+      "Model": "Quadratic OLS",
+      "R2": 0.8757,
+      "MAE": 0.077,
+      "RMSE": 0.0975,
+      "CV R2": null
+    }
+  ],
+  "targets": [
+    {
+      "Target": "cocoon_weight",
+      "R2": 0.854,
+      "MAE": 0.0837
+    },
+    {
+      "Target": "shell_ratio",
+      "R2": 0.5341,
+      "MAE": 0.009
+    },
+    {
+      "Target": "filament_length",
+      "R2": 0.7344,
+      "MAE": 20.5466
+    }
+  ],
+  "learning": [
+    {
+      "training_batches": 160,
+      "train_R2": 0.9544,
+      "validation_R2": 0.6826
+    },
+    {
+      "training_batches": 400,
+      "train_R2": 0.9693,
+      "validation_R2": 0.7781
+    },
+    {
+      "training_batches": 800,
+      "train_R2": 0.9769,
+      "validation_R2": 0.8291
+    },
+    {
+      "training_batches": 1200,
+      "train_R2": 0.9796,
+      "validation_R2": 0.8497
+    },
+    {
+      "training_batches": 1600,
+      "train_R2": 0.981,
+      "validation_R2": 0.8602
+    }
+  ]
+}

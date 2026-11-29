@@ -133,6 +133,27 @@ def test_find_best_rejects_unsearchable_condition():
         P.find_best(GOOD, ["breed"])
 
 
+def test_balanced_search_compares_outcomes_on_a_common_scale(monkeypatch):
+    candidates = pd.DataFrame({
+        "temperature": [25., 24., 26., 27.],
+        "predicted_cocoon_weight": [1.0, 1.65, 2.0, 1.5],
+        "predicted_shell_ratio": [.15, .23, .20, .25],
+        "predicted_filament_length": [600., 900., 650., 850.],
+    })
+    monkeypatch.setattr(P, "_search_predictions", lambda *args: candidates)
+    result = P.find_tradeoffs(GOOD, ["temperature"])
+    assert result["current"] == dict(zip(P.TARGET_BOUNDS, (1.0, .15, 600.)))
+    assert [(option["label"], option["settings"]["temperature"]) for option in result["options"]] == [
+        ("Equal priority", 24.), ("Weight priority", 26.), ("Shell ratio priority", 27.),
+    ]
+
+
+def test_saleable_yield_converts_grams_to_kilograms():
+    assert P.estimate_saleable_yield(10_000, 85, 1.8) == pytest.approx(15.3)
+    assert P.estimate_saleable_yield(10_000, 0, 1.8) == 0
+    assert P.estimate_saleable_yield(10_000, 100, 1.8) == 18
+
+
 def test_results_tables_load():
     res = P.load_results()
     assert "comparison" in res and "R2" in res["comparison"].columns

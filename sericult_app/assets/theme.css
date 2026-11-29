@@ -1,0 +1,34 @@
+:root {
+  --paper: #F3F5F8;
+  --panel: #E9EDF1;
+  --raised: #D8E0E7;
+  --ridge: #CAD5DF;
+  --mist: #B7C6D4;
+  --line: #9AAFC2;
+  --steel: #8EA7BB;
+  --slate: #7D9AB3;
+  --accent: #36536C;
+  --ink: #203548;
+  --muted: #455D73;
+  --chart-secondary: #526E86;
+  --chart-fill: #B7C6D4;
+  --chart-grid: #B7C6D4;
+}
+
+:root[data-sericult-theme="dark"] {
+  color-scheme: dark;
+  --paper: #101923;
+  --panel: #182635;
+  --raised: #213244;
+  --ridge: #25394C;
+  --mist: #2E485E;
+  --line: #40586D;
+  --steel: #35536C;
+  --slate: #617F99;
+  --accent: #ADC9DF;
+  --ink: #E9EDF1;
+  --muted: #B7C6D4;
+  --chart-secondary: #7D9AB3;
+  --chart-fill: #3E607D;
+  --chart-grid: #40586D;
+}

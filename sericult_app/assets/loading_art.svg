@@ -1,0 +1,181 @@
+<svg class="silk-scene" viewBox="0 0 920 480" aria-hidden="true">
+  <defs>
+    <radialGradient id="silk-halo">
+      <stop stop-color="#7396ba" stop-opacity=".29"/>
+      <stop offset=".53" stop-color="#5277a3" stop-opacity=".15"/>
+      <stop offset="1" stop-color="#38537c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="silk-floor">
+      <stop stop-color="#0b1022" stop-opacity=".82"/>
+      <stop offset="1" stop-color="#0b1022" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="silk-shell" x1="0" y1=".25" x2="1" y2=".82">
+      <stop stop-color="#7993ac"/>
+      <stop offset=".22" stop-color="#d0e0ee"/>
+      <stop offset=".48" stop-color="#f4f8ff"/>
+      <stop offset=".69" stop-color="#bacde0"/>
+      <stop offset="1" stop-color="#67819f"/>
+    </linearGradient>
+    <linearGradient id="silk-thread" x1="0" y1="0" x2=".98" y2=".6">
+      <stop stop-color="#f7fbff" stop-opacity=".07"/>
+      <stop offset=".47" stop-color="#fff" stop-opacity=".64"/>
+      <stop offset="1" stop-color="#6682a0" stop-opacity=".25"/>
+    </linearGradient>
+    <linearGradient id="silk-veins" x2="1" y2="1">
+      <stop stop-color="#f1f5ff"/>
+      <stop offset=".37" stop-color="#bed6f7"/>
+      <stop offset=".77" stop-color="#7193ba"/>
+      <stop offset="1" stop-color="#e3eafa"/>
+    </linearGradient>
+    <linearGradient id="silk-crystal" x1=".18" y1="0" x2=".86" y2="1">
+      <stop stop-color="#f7fbff"/>
+      <stop offset=".33" stop-color="#cde7ff"/>
+      <stop offset=".68" stop-color="#6d9dcb"/>
+      <stop offset="1" stop-color="#354b79"/>
+    </linearGradient>
+    <linearGradient id="silk-moth-body" x1=".16" y1="0" x2=".89" y2="1">
+      <stop stop-color="#fffbea"/>
+      <stop offset=".39" stop-color="#eff6fc"/>
+      <stop offset=".73" stop-color="#a8c6e4"/>
+      <stop offset="1" stop-color="#5f7a9f"/>
+    </linearGradient>
+    <linearGradient id="silk-orbit-light">
+      <stop stop-color="#8faac3" stop-opacity=".11"/>
+      <stop offset=".49" stop-color="#afc3d8" stop-opacity=".46"/>
+      <stop offset="1" stop-color="#9db1cb" stop-opacity=".12"/>
+    </linearGradient>
+    <linearGradient id="silk-return-light">
+      <stop stop-color="#d8c4a5" stop-opacity=".12"/>
+      <stop offset=".48" stop-color="#f6e3bc" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#f9eee0" stop-opacity=".25"/>
+    </linearGradient>
+    <pattern id="silk-weave" width="31" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">
+      <path d="M-4 1Q 8 -3 32 2 M-3 7Q 17 2 34 8 M-2 11Q 12 9 35 12" fill="none" stroke="#fff" stroke-opacity=".27" stroke-width=".8"/>
+      <path d="M-3 5Q 13 2 34 5 M-2 13Q 13 10 32 14" fill="none" stroke="#526f8b" stroke-opacity=".17" stroke-width=".7"/>
+    </pattern>
+    <path id="silk-cocoon-form" d="M454 121 C484 114 512 141 530 183 C544 215 551 253 541 299 C533 339 512 367 482 371 C449 376 420 364 403 334 C383 300 386 258 396 215 C405 178 421 134 454 121Z"/>
+    <clipPath id="silk-shell-edge"><use href="#silk-cocoon-form"/></clipPath>
+    <path id="silk-emerge" d="M496 174 C516 141 548 121 589 109"/>
+    <path id="silk-outer" d="M589 109 C685 62 799 100 788 186 C779 275 665 329 559 310 C446 290 312 146 224 175 C141 202 179 321 288 343"/>
+    <path id="silk-rear" d="M288 343 C366 357 436 332 500 274 C575 202 648 127 690 166"/>
+    <path id="silk-inner" d="M690 166 C761 220 734 332 655 356 C568 384 516 337 447 279 C367 212 220 126 275 96 C336 53 456 124 520 207"/>
+    <path id="silk-return" d="M520 207 C558 235 563 319 512 330 C467 335 425 287 439 230 C447 203 480 180 496 174"/>
+    <path id="silk-land" d="M520 207 C586 215 616 144 646 121 C669 108 688 115 688 130"/>
+    <path id="silk-land-from-hatch" d="M589 109 C637 84 704 91 688 130"/>
+    <g id="silk-moth-wing" stroke-linejoin="round">
+      <!-- The small rounded hindwing sits beneath the larger forewing. -->
+      <path d="M6 1 C18 -7 41 -2 52 10 C62 21 48 37 34 40 C21 43 12 35 7 24Z"
+            fill="url(#silk-crystal)" stroke="#dfedff" stroke-width="1.1"/>
+      <path d="M8 3 28 13 17 33 8 23Z" fill="#94b5d9"/>
+      <path d="M28 13 49 10 46 27 32 36Z" fill="#b8d0ea"/>
+      <path d="M28 13 32 36 17 33Z" fill="#dfebf8"/>
+      <path d="M32 36 46 27 52 21 44 34 34 40 22 39 17 33Z" fill="#7997bd"/>
+      <path d="M7 6 28 13 33 38 M16 33 28 13 50 18" fill="none" stroke="#f1f6ff" stroke-opacity=".66" stroke-width=".8"/>
+      <path d="M6 1 C18 -13 36 -29 57 -34 C65 -37 73 -35 75 -28 C77 -20 65 -4 56 6 C45 19 26 22 9 12Z"
+            fill="url(#silk-crystal)" stroke="#edf5ff" stroke-width="1.15"/>
+      <path d="M6 1 22 -13 32 -12 27 1 12 8Z" fill="#c9def1"/>
+      <path d="M22 -13 41 -27 57 -34 48 -20 32 -12Z" fill="#f7fbff"/>
+      <path d="M57 -34 68 -35 75 -28 63 -14 48 -20Z" fill="#e1eefb"/>
+      <path d="M75 -28 69 -13 56 6 51 -2 63 -14Z" fill="#9ab8db"/>
+      <path d="M48 -20 63 -14 51 -2 39 -4Z" fill="#bed7ec"/>
+      <path d="M32 -12 48 -20 39 -4 27 1Z" fill="#9bb9dc"/>
+      <path d="M12 8 27 1 39 -4 33 11 20 15Z" fill="#edf6fa"/>
+      <path d="M39 -4 51 -2 56 6 43 17 33 11Z" fill="#a6c6e3"/>
+      <path d="M9 12 20 15 33 11 43 17 30 20 17 17Z" fill="#cadff0"/>
+      <path d="M10 8 32 -12 57 -34 M32 -12 39 -4 33 11 30 20 M39 -4 63 -14 75 -28 M17 17 27 1 M51 -2 56 6"
+            fill="none" stroke="#fff" stroke-opacity=".6" stroke-width=".8"/>
+    </g>
+    <g id="silk-moth-antenna" fill="none" stroke-linecap="round">
+      <path d="M4 -15 C9 -27 18 -35 29 -36" stroke="#f3f9ff" stroke-width="1.35"/>
+      <path d="M7 -22 6 -28 M9 -25 9 -33 M12 -28 13 -36 M15 -31 17 -39 M19 -33 23 -40 M23 -35 29 -39
+               M7 -22 13 -23 M9 -25 17 -25 M12 -28 21 -27 M15 -31 24 -28 M19 -33 28 -30 M23 -35 31 -33"
+            stroke="url(#silk-veins)" stroke-width=".95"/>
+    </g>
+    <path id="silk-star" d="M0 -6 Q.6 -.7 6 0 Q.6 .7 0 6 Q-.6 .7 -6 0 Q-.6 -.7 0 -6Z" fill="#e4f2ff"/>
+  </defs>
+
+  <ellipse cx="462" cy="245" rx="370" ry="224" fill="url(#silk-halo)"/>
+  <ellipse cx="473" cy="389" rx="169" ry="25" fill="url(#silk-floor)"/>
+  <g fill="none" stroke="#a6bbd2" stroke-opacity=".12">
+    <ellipse cx="461" cy="242" rx="378" ry="174" transform="rotate(-8 461 242)"/>
+    <ellipse cx="461" cy="242" rx="392" ry="190" transform="rotate(12 461 242)" stroke-dasharray="1 11"/>
+    <circle cx="461" cy="242" r="177"/>
+    <circle cx="461" cy="242" r="205" stroke-dasharray="1 10"/>
+  </g>
+  <g class="silk-stardust">
+    <use href="#silk-star" transform="translate(243 137) scale(.77)"/>
+    <use href="#silk-star" transform="translate(345 76) scale(.6)"/>
+    <use href="#silk-star" transform="translate(621 91) scale(.6)"/>
+    <use href="#silk-star" transform="translate(752 224) scale(1)"/>
+    <use href="#silk-star" transform="translate(615 342) scale(.75)"/>
+    <use href="#silk-star" transform="translate(338 347) scale(.8)"/>
+    <use href="#silk-star" transform="translate(174 252) scale(.5)"/>
+    <use href="#silk-star" transform="translate(733 116) scale(.48)"/>
+    <circle cx="320" cy="188" r="1.7" fill="#9fc4e7"/>
+    <circle cx="697" cy="287" r="1.4" fill="#bed4ed"/>
+    <circle cx="546" cy="109" r="1.3" fill="#d5e5f6"/>
+    <circle cx="402" cy="390" r="1.4" fill="#9fc4e7"/>
+  </g>
+  <g class="silk-orbits">
+    <use href="#silk-rear"/>
+    <use class="silk-return-ribbon" href="#silk-return"/>
+  </g>
+  <g data-silk-layer="rear"></g>
+
+  <g class="silk-cocoon">
+    <path d="M448 124q12 -15 15 -49m-1 34q9 -11 21 -16m-30 25q-2 -12 -9 -18" fill="none" stroke="#c4d8ee" stroke-opacity=".49" stroke-width="1.5"/>
+    <use href="#silk-cocoon-form" fill="url(#silk-shell)" stroke="#dae9fc" stroke-width="1.15"/>
+    <use href="#silk-cocoon-form" fill="url(#silk-weave)"/>
+    <g clip-path="url(#silk-shell-edge)" fill="none" stroke="url(#silk-thread)">
+      <path d="M409 124 C467 148 494 141 531 179 M401 145 C460 164 504 157 540 197 M389 167 C446 175 503 184 547 213 M389 190 C434 192 509 195 548 231 M385 208 C426 217 514 219 552 250 M386 230 C433 227 520 250 552 277 M383 246 C431 249 512 271 552 303 M383 272 C451 271 512 304 550 318 M387 299 C451 291 516 324 543 341 M391 321 C456 317 490 344 538 355 M401 344 C450 330 486 362 520 371 M420 359 C452 346 485 375 520 382" stroke-width="2.1"/>
+      <path d="M457 117 C415 159 403 240 412 302 C417 340 437 366 469 376 M469 115 C433 155 422 235 426 290 C431 335 455 367 482 377 M477 116 C456 155 449 217 456 275 C462 328 476 358 495 372 M489 122 C477 162 478 213 483 254 C491 314 503 343 507 362 M502 136 C505 174 511 212 520 248 C529 276 532 310 519 348" stroke-width="1.18"/>
+    </g>
+    <ellipse cx="456" cy="243" rx="53" ry="108" fill="none" stroke="#f5faff" stroke-opacity=".16" transform="rotate(6 456 243)"/>
+    <g class="silk-fissure">
+      <path d="M533 195 512 187 499 179 488 181 480 176 467 184 480 169 493 168 502 160 519 162Z" fill="#1c2b40"/>
+      <path d="M468 184 480 168 492 165 502 155 517 157 M469 184 486 181 501 185 515 187 532 197" fill="none" stroke="#f4e6dc" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M497 169 489 158 489 149 M483 174 470 173 465 164 M511 181 519 178 527 180" fill="none" stroke="#657b97" stroke-width="1.1"/>
+      <use href="#silk-star" transform="translate(501 168) scale(1.45)"/>
+    </g>
+  </g>
+
+  <g class="silk-orbits">
+    <use href="#silk-outer"/>
+    <use href="#silk-inner"/>
+    <use class="silk-landing-ribbon" href="#silk-land"/>
+    <use class="silk-landing-ribbon silk-landing-ribbon--short" href="#silk-land-from-hatch"/>
+  </g>
+  <g class="silk-perch" fill="none" stroke="#a9c6e3">
+    <ellipse cx="688" cy="156" rx="27" ry="7.5" stroke-opacity=".56"/>
+    <ellipse cx="688" cy="156" rx="42" ry="12" stroke-opacity=".2"/>
+    <use href="#silk-star" transform="translate(688 156) scale(.58)" stroke="none"/>
+  </g>
+  <g data-silk-layer="front">
+    <g class="silk-flyer">
+      <g class="silk-flight-trail" fill="#e3efff">
+        <circle r="2.85"/>
+        <circle r="2.15"/>
+        <circle r="1.5"/>
+      </g>
+      <g class="silk-moth" visibility="hidden">
+        <use href="#silk-moth-antenna"/>
+        <use href="#silk-moth-antenna" transform="scale(-1 1)"/>
+        <g class="silk-wing"><use href="#silk-moth-wing"/></g>
+        <g transform="scale(-1 1)"><g class="silk-wing"><use href="#silk-moth-wing"/></g></g>
+        <path d="M0 1 C10 1 13 13 11 23 C9 33 4 38 0 39 C-4 38 -9 33 -11 23 C-13 13 -10 1 0 1Z"
+              fill="url(#silk-moth-body)" stroke="#e2eefa" stroke-width=".9"/>
+        <path d="M-5 6 3 11 6 25 0 37 -4 25Z" fill="#ecf7ff" fill-opacity=".66"/>
+        <path d="M-11 16 Q0 22 11 16 M-11 23 Q0 29 11 23 M-8 30 Q0 35 8 30" fill="none" stroke="#6482a7" stroke-opacity=".8" stroke-width="1.35"/>
+        <path d="M0 -16 9 -12 14 -2 10 10 0 15 -10 10 -14 -2 -9 -12Z"
+              fill="url(#silk-moth-body)" stroke="#f1f8ff" stroke-width=".95"/>
+        <path d="M-9 -12 0 -16 7 -9 0 2 -14 -2Z" fill="#f9fbf0"/>
+        <path d="M7 -9 14 -2 10 10 0 15 0 2Z" fill="#aac6e1"/>
+        <path d="M-14 -2 0 2 0 15 -10 10Z" fill="#c9ddef"/>
+        <path d="M-7 -16 -5 -22 0 -25 5 -22 7 -16 3 -12 -3 -12Z"
+              fill="url(#silk-moth-body)" stroke="#e9f6fc" stroke-width=".75"/>
+        <circle cx="-5.5" cy="-17" r="1.65" fill="#546c8e"/>
+        <circle cx="5.5" cy="-17" r="1.65" fill="#546c8e"/>
+      </g>
+    </g>
+  </g>
+</svg>

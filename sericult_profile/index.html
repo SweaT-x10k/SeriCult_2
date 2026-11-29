@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101923">
+  <meta name="description" content="Explore the history of sericulture, the science of silk, and how SeriCult forecasts cocoon quality from simulated rearing conditions.">
+  <title>SeriCult · The science of silk</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="assets/silk-lake.webp">
+  <link rel="preload" as="image" href="assets/bombyx-mori.webp">
+  <script src="assets/model-data.js" defer></script>
+  <script src="site.js" defer></script>
+  <script src="flight.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>SeriCult</a>
+      <nav id="main-navigation" aria-label="Main navigation">
+        <a href="#heritage">Heritage</a>
+        <a href="#science">Silk science</a>
+        <a href="#project">The project</a>
+        <a href="#results">Results</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="motion-toggle" type="button" aria-label="Pause animation" title="Pause animation" hidden><span aria-hidden="true"></span></button>
+        <button class="menu-toggle" type="button" aria-controls="main-navigation" aria-expanded="false" hidden>Menu</button>
+        <a class="top-demo" href="#demo">Try the demo</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="flight-stage" aria-hidden="true">
+    <div class="flight-point">
+      <div class="flight-pose">
+        <div class="moth-rig">
+          <img class="moth-still" src="assets/bombyx-mori.webp" width="1536" height="1024" alt="" fetchpriority="high">
+          <div class="moth-wing wing-left"></div>
+          <div class="moth-wing wing-right"></div>
+          <div class="moth-body"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-scenery" aria-hidden="true">
+        <div class="hero-art">
+          <div class="lake-mist">
+            <div class="mist-bank mist-bank--far"></div>
+            <div class="mist-bank mist-bank--near"></div>
+          </div>
+        </div>
+      </div>
+      <div class="frame hero-content">
+        <h1 id="hero-title"><span><span>Introducing</span></span> <span><span>SeriCult</span></span></h1>
+        <p class="hero-copy">Silk science &amp; machine learning</p>
+        <div class="actions">
+          <a class="button button-light" href="#project">Explore the project</a>
+          <a class="button button-glass" href="#heritage">Discover sericulture</a>
+        </div>
+      </div>
+      <a class="scroll-cue" href="#introduction">Scroll down<br>&amp; discover<span class="scroll-track" aria-hidden="true"></span></a>
+    </section>
+
+    <section class="introduction" id="introduction">
+      <div class="frame intro-grid">
+        <h2>What can we learn<br><em>before</em> a cocoon is spun?</h2>
+        <p>SeriCult is a statistical machine learning project that estimates cocoon weight, the share of weight in the shell, and filament length from a batch’s planned rearing conditions. The dashboard makes it possible to compare scenarios before rearing begins.</p>
+        <div class="actions"><a class="button button-light" href="#demo">Try a forecast</a><a class="button button-glass" href="#science">Meet the silkworm</a></div>
+      </div>
+      <dl class="frame fact-row">
+        <div><dt>Simulated batches</dt><dd>2,500</dd></div>
+        <div><dt>Rearing inputs</dt><dd>7</dd></div>
+        <div><dt>Predicted outcomes</dt><dd>3</dd></div>
+      </dl>
+    </section>
+
+    <section class="demo" id="demo" aria-labelledby="demo-title">
+      <div class="frame console-window">
+        <div class="console-top">
+          <span><span class="mini-pearl" aria-hidden="true"></span>SeriCult <span class="console-slash">/</span> Rearing console</span>
+          <span>Simulated data</span>
+        </div>
+        <div class="console-content">
+          <div class="demo-heading">
+            <h2 id="demo-title">Batch forecast</h2>
+            <p>Compare three rearing scenarios using predictions exported from the trained model.</p>
+          </div>
+          <div class="scenario-controls" role="group" aria-label="Rearing scenario">
+            <button type="button" data-scenario="baseline" aria-pressed="true">Baseline</button>
+            <button type="button" data-scenario="cool" aria-pressed="false">Cool room</button>
+            <button type="button" data-scenario="hot" aria-pressed="false">Hot, dry room</button>
+          </div>
+          <p id="scenario-settings" class="demo-settings">25 °C · 68% RH · Leaf quality 7/10 · Density 4/10</p>
+          <dl class="forecast-values" aria-live="polite" aria-atomic="true">
+            <div><dt>Cocoon weight</dt><dd id="demo-weight">1.82 <span>g</span></dd></div>
+            <div><dt>Shell ratio</dt><dd id="demo-shell">23.5<span>%</span></dd></div>
+            <div><dt>Filament length</dt><dd id="demo-filament">880 <span>m</span></dd></div>
+          </dl>
+          <div class="console-notes">
+            <figure class="weight-comparison" hidden><figcaption>Predicted cocoon weight by scenario</figcaption><ul></ul></figure>
+            <p id="scenario-note">Baseline for the dashboard demo. All scenarios use a hybrid breed, four feedings per day, and a five-day instar duration.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="heritage section-pad" id="heritage">
+      <div class="frame split-heading">
+        <div>
+          <p class="eyebrow">Silk heritage</p>
+          <h2>A thread through<br><em>history.</em></h2>
+        </div>
+        <p>Sericulture starts with raising silkworms for their cocoons. Producing a silk textile then involves preparing the cocoons, making yarn by reeling or spinning, and weaving.</p>
+      </div>
+      <div class="frame eras">
+        <article><span>Ancient China</span><h3>A cultivated craft</h3><p>Silkworm rearing and silk craftsmanship have a long history in China. These traditions bring together mulberry cultivation, cocoon production, reeling, dyeing, and weaving.</p><a href="https://ich.unesco.org/en/RL/sericulture-and-silk-craftsmanship-of-china-00197">UNESCO · Chinese silk craftsmanship</a></article>
+        <article><span>Across Asia and beyond</span><h3>The Silk Roads</h3><p>Silk moved along a network of trade routes connecting East, Central and South Asia with regions farther west. Merchants carried goods while travelers exchanged artistic practices, ideas, and technologies.</p><a href="https://whc.unesco.org/en/list/1442/">UNESCO · The Silk Roads</a></article>
+        <article><span>India</span><h3>Many kinds of silk</h3><p>India’s silk traditions include mulberry, tasar, eri, and muga. These come from different silkworms. SeriCult’s rearing experiment focuses on the domesticated mulberry silkworm.</p><a href="https://silks.csb.gov.in/satara/schemes-grants-for-farmers/">Central Silk Board · Indian silks</a></article>
+        <article><span>India since 1948</span><h3>From lab to loom</h3><p>India established the Central Silk Board in 1948. Its work connects research and technology with the people who rear silkworms and produce silk.</p><a href="https://csb.gov.in/sites/default/files/what_s_new/files/CIRCULAR-12-04-2023.pdf">Central Silk Board · Technology transfer</a></article>
+      </div>
+    </section>
+
+    <section class="science section-pad" id="science">
+      <div class="frame science-grid">
+        <figure class="specimen">
+          <div class="specimen-art" aria-hidden="true"></div>
+          <figcaption><i>Bombyx mori</i><span id="specimen-caption">Silkworm cocoon · Illustration</span></figcaption>
+        </figure>
+        <div>
+          <p class="eyebrow">Silk science</p>
+          <h2>Inside the cocoon.</h2>
+          <p>The mature larva wraps itself in layers of silk. <strong>Fibroin</strong> forms the filament’s core, while <strong>sericin</strong> coats it and helps hold the cocoon together. The shell protects the developing pupa.</p>
+          <div class="stage-controls" role="group" aria-label="Silkworm life cycle">
+            <button type="button" data-stage="egg" aria-pressed="false">Egg</button>
+            <button type="button" data-stage="larva" aria-pressed="true">Larva</button>
+            <button type="button" data-stage="pupa" aria-pressed="false">Pupa</button>
+            <button type="button" data-stage="moth" aria-pressed="false">Adult moth</button>
+          </div>
+          <div class="stage-copy" aria-live="polite">
+            <h3 id="stage-title">The silk-spinning larva</h3>
+            <p id="stage-description">The silkworm eats mulberry leaves and grows through a series of stages called instars. At the end of larval growth, it stops feeding and spins its cocoon.</p>
+          </div>
+          <a class="text-link" href="https://www.fao.org/4/x2099e/x2099e03.htm">FAO · Characteristics of the cocoon</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="project section-pad" id="project">
+      <div class="frame split-heading">
+        <div><p class="eyebrow">The project</p><h2>From rearing conditions<br>to a forecast.</h2></div>
+        <p>The notebook keeps the simulator, model training, evaluation, and prediction code together. The Streamlit dashboard exposes those tools for comparing batches and recording measured outcomes.</p>
+      </div>
+      <div class="frame model-flow">
+        <article><p class="eyebrow">Inputs</p><h3>Describe a batch</h3><p>Temperature, relative humidity, mulberry-leaf quality, feedings per day, larval density, instar duration, and breed.</p></article>
+        <article><p class="eyebrow">Model</p><h3>Fit and compare</h3><p>A multi-output random forest with 300 trees produces the three dashboard estimates. The research notebook also compares linear, tree-based, and quadratic models for weight.</p></article>
+        <article><p class="eyebrow">Outputs</p><h3>Read the forecast</h3><p>Weight in grams, shell-to-cocoon weight ratio, and filament length in metres. The dashboard includes likely ranges and shows which inputs influenced the weight prediction.</p></article>
+      </div>
+
+      <div class="frame tools-grid">
+        <h3>What you can do<br>in the dashboard</h3>
+        <dl>
+          <div><dt>Predict</dt><dd>Forecast one batch, inspect the model’s explanations and likely ranges, and estimate saleable yield using an assumed saleable rate.</dd></div>
+          <div><dt>Best settings</dt><dd>Search simulated scenarios for weight, shell ratio, filament length, or a balance of all three.</dd></div>
+          <div><dt>What-if and CSV upload</dt><dd>Explore a change in one input, map temperature and humidity together, inspect the 3D batch tray, or score several planned batches using a CSV.</dd></div>
+          <div><dt>Model results</dt><dd>Compare saved test scores, look at the learning curve, and check how often likely ranges contain simulated outcomes.</dd></div>
+          <div><dt>Field yield</dt><dd>Fit a separate model on measured saleable weights and check errors for held-out farms or seasons.</dd></div>
+          <div><dt>Post-harvest</dt><dd>Explore reeling forecasts, calculate Renditta (fresh cocoon mass per unit of raw silk), or train a visual grader on labelled cocoon photos.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="results section-pad" id="results">
+      <div class="frame split-heading">
+        <div><p class="eyebrow">Evaluation</p><h2>What the model<br>learned.</h2></div>
+        <p>We used 2,000 simulated batches for training and 500 for testing. The input scaler was fitted only on the training split. R² summarizes how much variation the model explains on the held-out set.</p>
+      </div>
+      <div class="frame results-grid">
+        <div class="results-table">
+          <table>
+            <caption>Dashboard model on simulated test data</caption>
+            <thead><tr><th scope="col">Outcome</th><th scope="col">Test R²</th><th scope="col">Mean absolute error</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Cocoon weight</th><td>0.8540</td><td>0.0837 g</td></tr>
+              <tr><th scope="row">Shell ratio</th><td>0.5341</td><td>0.0090 ratio units</td></tr>
+              <tr><th scope="row">Filament length</th><td>0.7344</td><td>20.55 m</td></tr>
+            </tbody>
+          </table>
+          <p>For weight alone, quadratic regression scored <strong>0.8757</strong> versus <strong>0.8591</strong> for the tuned weight-only forest. The dashboard uses the multi-output forest so it can predict all three outcomes together.</p>
+        </div>
+        <aside class="evidence">
+          <h3>Where the evidence stops</h3>
+          <ul>
+            <li>The scores describe performance on simulated batches. Real-farm validation is still pending.</li>
+            <li>Temperature, humidity, leaf quality, and density drive the simulator. Breed, feeding frequency, and instar duration are recorded without assigned effects.</li>
+            <li>Only about 2% of training batches reached 33 °C or higher, so hot scenarios have thin training coverage.</li>
+            <li>The simulated outcomes share a common condition index, which can make them more closely related than measurements from real farms.</li>
+          </ul>
+        </aside>
+      </div>
+      <div class="frame methods">
+        <h3>Reading the research</h3>
+        <details>
+          <summary>How did we simulate the batches?</summary>
+          <p>The simulator makes cocoon weight highest around its assumed temperature and humidity optimum, adds a benefit for higher leaf quality and a penalty for crowding, and includes random noise. These assumptions let us test whether a model can recover relationships that we put into the data.</p>
+        </details>
+        <details>
+          <summary>What does a likely range mean?</summary>
+          <p>The dashboard adds the 10th and 90th percentiles of the model’s errors on held-out batches to a prediction. The range aims to cover about 80% of comparable simulated outcomes. The dashboard includes a coverage check so you can see how often that happens on new simulations.</p>
+        </details>
+        <details>
+          <summary>How are the field and photo tools evaluated?</summary>
+          <p>The field tool keeps entire farms or seasons together when holding back batches for testing. The reeling tool holds back entire reelers, and the photo grader holds back entire cocoon batches. This avoids splitting closely related records or images between training and evaluation.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="next section-pad" id="roadmap">
+      <div class="final-scene" aria-hidden="true"></div>
+      <div class="frame closing-card">
+        <p class="eyebrow">Project roadmap</p><h2>From experiment<br><em>to application.</em></h2>
+        <p>The research notebook and local dashboard are ready to explore. Next come field evaluation, workflow refinements, and a hosted app.</p>
+        <div class="actions"><a class="button button-light" href="https://github.com/SweaT-x10k/SeriCult_2">View the project</a><a class="button button-glass" href="#demo">Try a forecast</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="frame">
+      <div class="footer-top">
+        <div><a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>SeriCult</a><p>A statistical machine learning project about cocoon quality.</p></div>
+        <nav aria-label="Reading sources">
+          <a href="https://ich.unesco.org/en/RL/sericulture-and-silk-craftsmanship-of-china-00197">UNESCO · Silk craftsmanship</a>
+          <a href="https://www.fao.org/4/x2099e/x2099e03.htm">FAO · Cocoon science</a>
+          <a href="https://silks.csb.gov.in/satara/schemes-grants-for-farmers/">Central Silk Board · Indian silk</a>
+        </nav>
+      </div>
+      <div class="footer-bottom"><span>SeriCult · Project profile</span><a href="#top">Back to top</a></div>
+    </div>
+  </footer>
+</body>
+</html>
