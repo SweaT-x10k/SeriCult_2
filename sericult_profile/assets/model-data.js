@@ -14,7 +14,7 @@ const SERICULT_SCENARIOS = {
       "shell_ratio": 0.23457635747345912,
       "filament_length": 880.3643841755285
     },
-    "note": "Baseline for the dashboard demo. All scenarios use a hybrid breed, four feedings per day, and a five-day instar duration."
+    "note": "All scenarios use a hybrid breed, four feedings per day, and a five-day instar duration."
   },
   "cool": {
     "inputs": {
@@ -29,7 +29,7 @@ const SERICULT_SCENARIOS = {
     "predictions": {
       "cocoon_weight": 1.4381909457081776,
       "shell_ratio": 0.21861657228015569,
-      "filament_length": 817.8470271290806
+      "filament_length": 817.8470271290807
     },
     "note": "Only temperature changes from the baseline. All scenarios use a hybrid breed, four feedings per day, and a five-day instar duration."
   },
@@ -44,7 +44,7 @@ const SERICULT_SCENARIOS = {
       "breed": "hybrid"
     },
     "predictions": {
-      "cocoon_weight": 1.0010269732390205,
+      "cocoon_weight": 1.0010269732390202,
       "shell_ratio": 0.19020135870589344,
       "filament_length": 722.1983053797478
     },

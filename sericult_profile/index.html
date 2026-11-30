@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101923">
-  <meta name="description" content="Explore the history of sericulture, the science of silk, and how SeriCult forecasts cocoon quality from simulated rearing conditions.">
+  <meta name="description" content="Explore silk science, compare simulated cocoon forecasts, and use SeriCult to plan a batch and estimate its raw silk yield.">
   <title>SeriCult · The science of silk</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
@@ -28,7 +28,7 @@
       <div class="nav-actions">
         <button class="motion-toggle" type="button" aria-label="Pause animation" title="Pause animation" hidden><span aria-hidden="true"></span></button>
         <button class="menu-toggle" type="button" aria-controls="main-navigation" aria-expanded="false" hidden>Menu</button>
-        <a class="top-demo" href="#demo">Try the demo</a>
+        <a class="top-demo" href="http://localhost:8501/">Open dashboard</a>
       </div>
     </div>
   </header>
@@ -104,7 +104,11 @@
           </dl>
           <div class="console-notes">
             <figure class="weight-comparison" hidden><figcaption>Predicted cocoon weight by scenario</figcaption><ul></ul></figure>
-            <p id="scenario-note">Baseline for the dashboard demo. All scenarios use a hybrid breed, four feedings per day, and a five-day instar duration.</p>
+            <p id="scenario-note">All scenarios use a hybrid breed, four feedings per day, and a five-day instar duration.</p>
+          </div>
+          <div class="actions">
+            <a id="scenario-dashboard" data-scenario-link class="button button-light" href="http://localhost:8501/?scenario=baseline">Open forecast in dashboard</a>
+            <a data-scenario-link class="button button-glass" href="http://localhost:8501/?page=trading&amp;scenario=baseline">Estimate raw silk</a>
           </div>
         </div>
       </div>
@@ -154,7 +158,7 @@
     <section class="project section-pad" id="project">
       <div class="frame split-heading">
         <div><p class="eyebrow">The project</p><h2>From rearing conditions<br>to a forecast.</h2></div>
-        <p>The notebook keeps the simulator, model training, evaluation, and prediction code together. The Streamlit dashboard exposes those tools for comparing batches and recording measured outcomes.</p>
+        <p>The notebook simulates batches, trains the models, and tests them. The dashboard uses the trained model to compare rearing plans, estimate silk output, and explore buying and selling scenarios.</p>
       </div>
       <div class="frame model-flow">
         <article><p class="eyebrow">Inputs</p><h3>Describe a batch</h3><p>Temperature, relative humidity, mulberry-leaf quality, feedings per day, larval density, instar duration, and breed.</p></article>
@@ -165,14 +169,22 @@
       <div class="frame tools-grid">
         <h3>What you can do<br>in the dashboard</h3>
         <dl>
-          <div><dt>Predict</dt><dd>Forecast one batch, inspect the model’s explanations and likely ranges, and estimate saleable yield using an assumed saleable rate.</dd></div>
-          <div><dt>Best settings</dt><dd>Search simulated scenarios for weight, shell ratio, filament length, or a balance of all three.</dd></div>
-          <div><dt>What-if and CSV upload</dt><dd>Explore a change in one input, map temperature and humidity together, inspect the 3D batch tray, or score several planned batches using a CSV.</dd></div>
-          <div><dt>Model results</dt><dd>Compare saved test scores, look at the learning curve, and check how often likely ranges contain simulated outcomes.</dd></div>
-          <div><dt>Field yield</dt><dd>Fit a separate model on measured saleable weights and check errors for held-out farms or seasons.</dd></div>
-          <div><dt>Post-harvest</dt><dd>Explore reeling forecasts, calculate Renditta (fresh cocoon mass per unit of raw silk), or train a visual grader on labelled cocoon photos.</dd></div>
+          <div><dt><a href="http://localhost:8501/">Predict</a></dt><dd>Forecast a batch, see what influenced its predicted weight, and estimate the kilograms of saleable cocoons.</dd></div>
+          <div><dt><a href="http://localhost:8501/?page=best-settings">Best Settings</a></dt><dd>Choose a goal and the conditions you can change. Compare the recommended settings with your current plan, then apply them to your forecast.</dd></div>
+          <div><dt><a href="http://localhost:8501/?page=what-if">What-if</a></dt><dd>Vary one input and compare its forecast with your current settings. Explore the 3D batch tray or see how temperature and humidity work together.</dd></div>
+          <div><dt><a href="http://localhost:8501/?page=csv-upload">CSV Upload</a></dt><dd>Upload several rearing plans at once and download their predictions and grades.</dd></div>
+          <div><dt><a href="http://localhost:8501/?page=model-results">Model Results</a></dt><dd>Sort models from simple to advanced or rank them by test performance. See the learning curve and check how often prediction ranges cover simulated outcomes.</dd></div>
+          <div><dt><a href="http://localhost:8501/?page=about">About SeriCult</a></dt><dd>See what each prediction means, how the model was trained and tested, and where its estimates are least supported.</dd></div>
         </dl>
       </div>
+      <aside class="frame trading-preview" aria-labelledby="trading-preview-title">
+        <div>
+          <h3 id="trading-preview-title">From cocoons to raw silk</h3>
+          <p>Start with your batch forecast. Enter the number of silkworms and how much silk you expect to recover, then compare what the batch could sell for or cost to buy in your chosen currency.</p>
+          <p>Trading also charts reported Karnataka raw-silk prices and published monthly benchmarks. Each series shows the date of its latest observation.</p>
+        </div>
+        <a class="button button-light" href="http://localhost:8501/?page=trading">Open Trading</a>
+      </aside>
     </section>
 
     <section class="results section-pad" id="results">
@@ -213,10 +225,6 @@
           <summary>What does a likely range mean?</summary>
           <p>The dashboard adds the 10th and 90th percentiles of the model’s errors on held-out batches to a prediction. The range aims to cover about 80% of comparable simulated outcomes. The dashboard includes a coverage check so you can see how often that happens on new simulations.</p>
         </details>
-        <details>
-          <summary>How are the field and photo tools evaluated?</summary>
-          <p>The field tool keeps entire farms or seasons together when holding back batches for testing. The reeling tool holds back entire reelers, and the photo grader holds back entire cocoon batches. This avoids splitting closely related records or images between training and evaluation.</p>
-        </details>
       </div>
     </section>
 
@@ -224,8 +232,8 @@
       <div class="final-scene" aria-hidden="true"></div>
       <div class="frame closing-card">
         <p class="eyebrow">Project roadmap</p><h2>From experiment<br><em>to application.</em></h2>
-        <p>The research notebook and local dashboard are ready to explore. Next come field evaluation, workflow refinements, and a hosted app.</p>
-        <div class="actions"><a class="button button-light" href="https://github.com/SweaT-x10k/SeriCult_2">View the project</a><a class="button button-glass" href="#demo">Try a forecast</a></div>
+        <p>Start with a forecast, compare rearing plans, or open Trading to estimate the raw silk a batch could produce.</p>
+        <div class="actions"><a class="button button-light" href="http://localhost:8501/">Open dashboard</a><a class="button button-glass" href="https://github.com/SweaT-x10k/SeriCult_2">View on GitHub</a></div>
       </div>
     </section>
   </main>

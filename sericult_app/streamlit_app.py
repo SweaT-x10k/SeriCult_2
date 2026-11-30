@@ -1,8 +1,8 @@
 """SeriCult's batch planning console. ML definitions live in SeriCult.ipynb."""
-from base64 import b64encode
-from hashlib import sha256
 from html import escape
-from io import BytesIO, StringIO
+from io import StringIO
+import json
+from os import environ
 from pathlib import Path
 
 import streamlit as st
@@ -88,20 +88,14 @@ def climate_note(value, low, high, unit):
                 unsafe_allow_html=True)
 
 
-def heading(title, grade=None, *, banner=None):
+def heading(title, grade=None, *, subtitle=None):
     badge = ""
     if grade:
         badge = (f'<span class="chip {grade.lower()}"><i class="dot"></i>'
                  f'{grade.upper()} GRADE</span>')
-    art = ""
-    classes = "heading-row"
-    if banner:
-        artwork = (HERE / "assets" / "glossy-maroon.png").read_bytes()
-        source = b64encode(artwork).decode("ascii")
-        art = (f'<div class="heading-art" aria-hidden="true">'
-               f'<img src="data:image/png;base64,{source}" alt=""></div>')
-        classes += f" heading-banner heading-banner--{banner}"
-    st.markdown(f'<div class="{classes}">{art}<h1>{title}</h1>{badge}</div>',
+    details = f'<p>{escape(subtitle)}</p>' if subtitle else ""
+    classes = "heading-row heading-banner" if subtitle or grade else "heading-row"
+    st.markdown(f'<div class="{classes}"><div><h1>{escape(title)}</h1>{details}</div>{badge}</div>',
                 unsafe_allow_html=True)
 
 
@@ -159,7 +153,7 @@ def display_chart(fig, ax, title, *, bars=(), traces=()):
 def predict_page(conditions):
     result = ML.predict_one(**conditions)
     predictions, ranges, grade = result["predictions"], result["ranges"], result["grade"]
-    heading("Batch forecast", grade, banner="forecast")
+    heading("Batch forecast", grade, subtitle="Predicted cocoon weight, shell ratio, and filament length for your batch.")
     cards = []
     for target, (label, unit, digits) in TARGET_LABELS.items():
         interval = "Likely range unavailable"
@@ -245,12 +239,16 @@ def predict_page(conditions):
 
 
 def best_settings_page(conditions):
-    heading("Best settings")
-    st.write("Choose a goal and the conditions you can change. Remaining settings, including breed, stay fixed.")
-    goal = st.selectbox("Optimization goal", list(BEST_CASE_GOALS),
-                        format_func=BEST_CASE_GOALS.get, key="search_goal")
-    free = st.multiselect("Changeable conditions", list(ML.SEARCH_STEPS), default=list(ML.SEARCH_STEPS),
-                          format_func=FEATURE_LABELS.get)
+    heading("Best settings", subtitle="Find rearing settings for the outcome you want to improve.")
+    with st.container(border=True, key="settings_controls"):
+        objective, inputs = st.columns([1, 2])
+        goal = objective.selectbox("Goal", list(BEST_CASE_GOALS),
+                                   format_func=BEST_CASE_GOALS.get, key="search_goal")
+        free = inputs.multiselect("Conditions to change", list(ML.SEARCH_STEPS), default=list(ML.SEARCH_STEPS),
+                                  format_func=FEATURE_LABELS.get)
+        fixed = [FEATURE_LABELS[name] for name in conditions if name not in free]
+        st.caption("Kept fixed · " + " · ".join(fixed))
+        search = st.button("Find best settings", type="primary", disabled=not free)
     if not free:
         st.info("Select at least one condition to search.")
         return
@@ -258,7 +256,7 @@ def best_settings_page(conditions):
         st.warning("Only about 2% of training batches reached 33 °C. Predictions near this temperature are less reliable.")
     # A result belongs to this exact input scenario, including the order of search dimensions.
     scenario = (tuple(conditions.items()), tuple(free), goal)
-    if st.button("Find best settings", type="primary"):
+    if search:
         with st.spinner("Comparing candidate settings for the selected breed…"):
             result = (ML.find_tradeoffs(conditions, free) if goal == "balanced"
                       else ML.find_best(conditions, free, target=goal))
@@ -268,23 +266,26 @@ def best_settings_page(conditions):
         return
     result = saved[1]
     if goal == "balanced":
-        show_tradeoffs(conditions, result, "search")
+        with st.container(border=True):
+            show_tradeoffs(conditions, result, "search")
         return
     label, unit, digits = TARGET_LABELS[goal]
     suffix = f" {unit}" if unit else ""
-    current, best = st.columns(2)
-    current.metric(f"Current {label.lower()}", f"{result['current_value']:.{digits}f}{suffix}")
-    best.metric(f"Best {label.lower()} found", f"{result['best_value']:.{digits}f}{suffix}",
-                delta=f"{result['best_value'] - result['current_value']:+.{digits}f}{suffix}")
-    st.dataframe(pd.DataFrame([{"Condition": FEATURE_LABELS[f], "Current": result["current"][f],
-                                "Suggested": result["best"][f]} for f in free]),
-                 width="stretch", hide_index=True)
-    st.subheader("Top five settings")
-    outcome_column = f"{label} ({unit})" if unit else label
-    st.dataframe(result["top"].rename(columns={**FEATURE_LABELS, f"predicted_{goal}": outcome_column}),
-                 width="stretch", hide_index=True)
-    st.button("Apply best settings", on_click=apply_settings,
-              args=(conditions, result["best"], BEST_CASE_GOALS[goal]))
+    with st.container(border=True, key="settings_result"):
+        st.subheader("Recommended settings")
+        current, best = st.columns(2)
+        current.metric(f"Current {label.lower()}", f"{result['current_value']:.{digits}f}{suffix}")
+        best.metric(f"Best {label.lower()} found", f"{result['best_value']:.{digits}f}{suffix}",
+                    delta=f"{result['best_value'] - result['current_value']:+.{digits}f}{suffix}")
+        st.dataframe(pd.DataFrame([{"Condition": FEATURE_LABELS[f], "Current": result["current"][f],
+                                    "Suggested": result["best"][f]} for f in free]),
+                     width="stretch", hide_index=True)
+        st.button("Apply best settings", type="primary", on_click=apply_settings,
+                  args=(conditions, result["best"], BEST_CASE_GOALS[goal]))
+        with st.expander("See other top settings"):
+            outcome_column = f"{label} ({unit})" if unit else label
+            st.dataframe(result["top"].rename(columns={**FEATURE_LABELS, f"predicted_{goal}": outcome_column}),
+                         width="stretch", hide_index=True)
 
 
 def display_outcomes(predictions):
@@ -335,21 +336,32 @@ def run_best_case():
 
 
 def what_if_page(conditions):
-    heading("What if one condition changes?")
-    a, b = st.columns(2)
-    feature = a.selectbox("Condition", list(ML.HARD_LIMITS), format_func=FEATURE_LABELS.get)
-    target = b.selectbox("Prediction", list(TARGET_LABELS), format_func=lambda t: TARGET_LABELS[t][0])
-    lo, hi = map(float, ML.TRAIN_RANGES[feature])
-    low, high = st.slider("Range", lo, hi, (lo, hi), key=f"range_{feature}")
+    heading("What-if analysis", subtitle="Change one rearing condition and see how the forecast responds.")
+    with st.container(border=True, key="what_if_controls"):
+        a, b = st.columns(2)
+        feature = a.selectbox("Condition to vary", list(ML.HARD_LIMITS), format_func=FEATURE_LABELS.get)
+        target = b.selectbox("Outcome to compare", list(TARGET_LABELS), format_func=lambda t: TARGET_LABELS[t][0])
+        lo, hi = map(float, ML.TRAIN_RANGES[feature])
+        low, high = st.slider("Range to explore", lo, hi, (lo, hi), key=f"range_{feature}")
+        st.caption("The curve keeps the other sidebar settings fixed.")
     values, preds = ML.what_if_curve(feature, low, high, conditions, target=target)
-    label, unit, _ = TARGET_LABELS[target]
+    label, unit, digits = TARGET_LABELS[target]
+    current = conditions[feature]
+    prediction = ML.predict_one(**conditions)["predictions"][target]
+    peak = int(preds.argmax())
+    suffix = f" {unit}" if unit else ""
+    baseline, peak_metric = st.columns(2)
+    baseline.metric(f"Current {label.lower()}", f"{prediction:.{digits}f}{suffix}",
+                    border=True, help="Prediction from the current sidebar settings.")
+    peak_metric.metric("Highest prediction on the curve", f"{preds[peak]:.{digits}f}{suffix}",
+                       f"{FEATURE_LABELS[feature]} at {values[peak]:.2f}".rstrip("0").rstrip("."),
+                       delta_color="off", border=True)
     left, right = st.columns([1.1, 1], gap="medium")
-    with left:
+    with left, st.container(border=True):
         st.subheader("Sensitivity curve")
         fig, ax = chart(7, 3.7)
         line, = ax.plot(values, preds, color=ACCENT, linewidth=2)
         area = ax.fill_between(values, preds, min(preds), color=FILL, alpha=.6)
-        current = conditions[feature]
         ideal = {"temperature": 25, "humidity": 68}.get(feature)
         if low <= current <= high:
             ax.axvline(current, color=INK, linestyle=":", label="Current setting")
@@ -361,13 +373,12 @@ def what_if_page(conditions):
         ax.set_xlabel(FEATURE_LABELS[feature])
         ax.set_ylabel(f"{label} ({unit})" if unit else label)
         display_chart(fig, ax, "Sensitivity curve", traces=(line, area))
-    with right:
+    with right, st.container(border=True):
         st.subheader("Simulated batch tray")
-        prediction = ML.predict_one(**conditions)["predictions"][target]
         tray = batch_tray_html(load_simulated_batch_outputs(), FEATURE_LABELS[feature],
                                current, target, prediction, label, unit)
         st.iframe(themed_frame(tray), height=370)
-        st.caption("Each cell represents one dataset batch, shaded by its recorded outcome. Drag to rotate, Shift-drag to roll, or scroll to zoom.")
+        st.caption("Each cell is one simulated batch. Drag to rotate, Shift-drag to roll, or scroll to zoom.")
     if st.checkbox("Show temperature × humidity map"):
         show_climate_map(conditions, target)
 
@@ -404,6 +415,50 @@ def show_climate_map(conditions, target):
     display_chart(fig, ax, f"Temperature and humidity map for {label.lower()}", traces=(surface,))
 
 
+def about_page():
+    heading("About SeriCult", subtitle="A planning tool for comparing silkworm rearing conditions and their estimated outcomes.")
+    batches, training, testing = st.columns(3)
+    batches.metric("Simulated batches", "2,500", border=True)
+    training.metric("Training batches", "2,000", border=True)
+    testing.metric("Held-out test batches", "500", border=True)
+
+    forecast, workflow = st.columns(2, gap="medium")
+    with forecast, st.container(border=True):
+        st.subheader("What the forecast measures")
+        st.markdown("""
+- **Cocoon weight** is the predicted weight of one whole cocoon in grams.
+- **Shell ratio** is the share of cocoon weight that comes from the shell. A ratio of 0.235 means 23.5%.
+- **Filament length** is the predicted length in metres from one cocoon.
+""")
+    with workflow, st.container(border=True):
+        st.subheader("How to use the dashboard")
+        st.markdown("""
+- **Predict** gives a forecast for the sidebar settings. Use its batch yield calculator to estimate kilograms of saleable cocoons.
+- **Best Settings** searches for a better combination of settings you can change.
+- **What-if** shows how changing one input affects an outcome.
+- **Trading** estimates raw silk output and compares buying and selling totals.
+""")
+
+    with st.container(border=True):
+        st.subheader("How the model was built and tested")
+        st.write("SeriCult uses a 300-tree random forest to estimate all three outcomes. Each tree makes a prediction, "
+                 "and the forest averages them. On the test batches, the app's forest scored 0.8540 R² for weight. "
+                 "Model Results shows the other outcomes, the separate weight-only model comparison, and how scores "
+                 "change with training size.")
+        with st.expander("What drives the simulation?"):
+            st.write("The simulator favors conditions near 25 °C and 68% humidity. It assumes better mulberry leaves "
+                     "increase weight and crowding reduces it. Feeding frequency, instar duration, and breed are recorded "
+                     "inputs. The simulator assigns them no direct effect, though the fitted model can show small variations.")
+            st.caption("Only 47 of the 2,000 training batches reached 33 °C. Treat estimates there with extra care.")
+        with st.expander("How do I read grades and likely ranges?"):
+            st.write("Grades are based on predicted cocoon weight. Good is 1.50 g or more, Average is 1.20 g up to "
+                     "1.50 g, and Poor is below 1.20 g.")
+            st.write("The likely range uses the model's errors on the held-out batches to show where about 80% of "
+                     "comparable simulated outcomes are expected to fall.")
+        st.info("The training and test batches are simulated. Use forecasts to compare scenarios. "
+                "Accuracy on real farms still needs to be measured against farm records.")
+
+
 def csv_page():
     heading("Batch CSV")
     st.write("Upload one row per rearing plan to calculate predictions and grades.")
@@ -436,20 +491,72 @@ def results_page():
     heading("Model results")
     st.caption("2,000 training batches · 500 held-out batches · synthetic data")
     results = ML.load_results()
-    if not results:
-        st.info("No saved result tables found.")
-    if "comparison" in results:
-        st.subheader("Predicting cocoon weight")
-        st.dataframe(results["comparison"], width="stretch", hide_index=True)
-        order = results["comparison"].sort_values("R2")
-        fig, ax = chart(9, 3)
-        bars = ax.barh(order["Model"], order["R2"], color=ACCENT, edgecolor=SECONDARY, linewidth=.8, height=.55)
-        ax.set_xlim(0, 1)
-        ax.set_xlabel("Held-out R²")
-        display_chart(fig, ax, "Held-out R² by model", bars=bars)
+    comparison, performance, validation = st.tabs(["Compare models", "App performance", "Range validation"])
+    with comparison:
+        show_model_comparison(results.get("comparison", pd.DataFrame()))
+    with performance:
+        show_app_performance(results)
+    with validation:
+        show_range_validation()
+
+
+def show_model_comparison(models):
+    import altair as alt
+
+    if models.empty:
+        st.info("No saved model comparison found.")
+        return
+
+    title, setting = st.columns([2, 1.3], vertical_alignment="center")
+    title.subheader("Cocoon weight prediction")
+    simple, ranked = "Simple to advanced", "Best to worst"
+    sort = setting.segmented_control("Order models", [simple, ranked], default=simple,
+                                     required=True, key="model_sort", width="stretch")
+    st.caption("Higher held-out R² means the model predicted cocoon weight better on the test batches.")
+    # Start with linear models, add quadratic terms, then move to a tree and ensembles.
+    model_order = ["Linear", "Ridge", "Lasso (0.01)", "Quadratic OLS", "Decision Tree",
+                   "Random Forest", "Random Forest (tuned)"]
+    ordered = models.sort_values("Model", key=lambda names: names.map(
+        {name: i for i, name in enumerate(model_order)}), kind="stable")
+    if sort == ranked:
+        ordered = ordered.sort_values("R2", ascending=False, kind="stable")
+    ordered = ordered.assign(Model=ordered["Model"].replace({"Linear": "Linear regression"}))
+
+    with st.container(border=True):
+        base = alt.Chart(ordered).encode(
+            y=alt.Y("Model:N", sort=ordered["Model"].tolist(), title=None, axis=alt.Axis(labelLimit=195)),
+            x=alt.X("R2:Q", title="Held-out R²", scale=alt.Scale(domainMin=min(0, ordered["R2"].min()), domainMax=1.08),
+                    axis=alt.Axis(values=[0, .2, .4, .6, .8, 1], format=".1f")),
+        )
+        bars = base.mark_bar(size=18, opacity=.9).encode(
+            tooltip=[
+                alt.Tooltip("Model:N"),
+                alt.Tooltip("R2:Q", title="Held-out R²", format=".4f"),
+                alt.Tooltip("MAE:Q", title="Average error (g)", format=".4f"),
+            ],
+        )
+        labels = base.mark_text(align="left", dx=6, fontSize=12).encode(text=alt.Text("R2:Q", format=".4f"))
+        st.altair_chart((bars + labels).properties(height=alt.Step(36)), width="stretch",
+                        key="model_comparison_chart")
+    with st.expander("View all model scores"):
+        st.dataframe(ordered, width="stretch", hide_index=True, column_config={
+            "R2": st.column_config.NumberColumn("Held-out R²", format="%.4f"),
+            "MAE": st.column_config.NumberColumn("MAE (g)", format="%.4f"),
+            "RMSE": st.column_config.NumberColumn("RMSE (g)", format="%.4f"),
+            "CV R2": st.column_config.NumberColumn("Cross-validation R²", format="%.4f"),
+        })
+
+
+def show_app_performance(results):
+    st.subheader("How the app's model performs")
     if "targets" in results:
-        st.subheader("Three-output forest used in the app")
-        st.dataframe(results["targets"], width="stretch", hide_index=True)
+        targets = results["targets"].assign(Target=lambda frame: frame["Target"].map(
+            {key: label for key, (label, _, _) in TARGET_LABELS.items()}).fillna(frame["Target"]))
+        st.caption("The app uses one random forest to predict all three outcomes.")
+        st.dataframe(targets, width="stretch", hide_index=True, column_config={
+            "R2": st.column_config.NumberColumn("Held-out R²", format="%.4f"),
+            "MAE": st.column_config.NumberColumn("Average error", format="%.4f"),
+        })
     if "learning" in results:
         st.subheader("Learning curve")
         lc = results["learning"]
@@ -464,6 +571,11 @@ def results_page():
         ax.set_ylabel("R²")
         ax.grid(axis="y", color=LINE, linewidth=.5)
         display_chart(fig, ax, "Training and cross-validation learning curves", traces=traces)
+    if "targets" not in results and "learning" not in results:
+        st.info("No saved app performance results found.")
+
+
+def show_range_validation():
     st.subheader("Prediction range validation")
     st.caption(f"Test the app's nominal 80% ranges on {ML.AUDIT_BATCHES:,} newly simulated batches. "
                "These batches were generated with independent seeds and were held apart from model fitting and range calibration.")
@@ -501,93 +613,26 @@ def results_page():
             st.dataframe(pd.DataFrame(support_rows), width="stretch", hide_index=True)
 
 
-def field_yield_page():
-    heading("Field yield")
-    st.write("Train a batch-yield model with measured saleable weights and check its error on held-out farms or seasons.")
-    st.caption("Use one row per batch and anonymous farm IDs. Record the input conditions as they were known before rearing.")
-    blank, example = st.columns(2)
-    blank.download_button("Download blank template", ",".join(ML.REQUIRED_COLUMNS) + "\n",
-                          "field_batch_template.csv", "text/csv")
-    demo = ML.FIELD_DEMO_PATH.read_bytes()
-    example.download_button("Download sample CSV", demo, "field_batch_demo.csv", "text/csv")
-    use_demo = st.checkbox("Use demo data", help="48 synthetic batches across four fictional farms.")
-    if use_demo:
-        payload, source = demo, ML.DEMO_SOURCE
-        st.info("Using 48 synthetic batches across four fictional farms. These results demonstrate the workflow.")
-        with st.expander("Preview demo batches"):
-            st.dataframe(pd.read_csv(BytesIO(demo), nrows=5), width="stretch", hide_index=True)
-    else:
-        uploaded = st.file_uploader("Measured batch records", type="csv", key="field_batches")
-        payload = uploaded.getvalue() if uploaded else None
-        source = st.text_input("Data source", placeholder="Farm log or study name").strip()
-    group_labels = {"farm_id": "Farm", "season_id": "Season and year"}
-    group = st.selectbox("Hold out entire groups by", ML.GROUP_OPTIONS, format_func=group_labels.get)
-    signature = (sha256(payload).hexdigest(), source, group) if payload is not None else None
-
-    if st.button("Train and validate field model", type="primary",
-                 disabled=payload is None or not source):
-        st.session_state.pop("field_evaluation", None)
-        try:
-            with st.spinner("Training on measured batches and evaluating held-out groups…"):
-                batches = ML.read_field_batches(BytesIO(payload))
-                evaluation = ML.evaluate_and_fit(batches, group, source)
-        except (ValueError, OSError) as exc:
-            st.error(str(exc))
-        else:
-            st.session_state.field_evaluation = (signature, batches, evaluation)
-
-    saved = st.session_state.get("field_evaluation")
-    if not saved or saved[0] != signature:
-        return
-    _, batches, (bundle, comparison, held_out, by_group) = saved
-    if bundle["synthetic_demo"]:
-        st.caption("Synthetic demo results. Use measured batch records to evaluate performance on real farms.")
-    st.subheader("Held-out yield error")
-    st.caption(f"{bundle['batches']:,} batches across {bundle['groups']:,} groups "
-               f"and {bundle['folds']} validation folds. Lower error is better.")
-    st.dataframe(comparison.rename(columns={"model": "Model", "mae_kg": "MAE (kg)", "rmse_kg": "RMSE (kg)"})
-                 .round(3), width="stretch", hide_index=True)
-    errors = comparison.set_index("model")["mae_kg"]
-    st.caption("Positive differences mean the feature lowered average prediction error on this split.")
-    breed, season = st.columns(2)
-    breed.metric("MAE reduction from breed", f"{errors['Without breed'] - errors['Full model']:+.3f} kg")
-    season.metric("MAE reduction from season", f"{errors['Without season'] - errors['Full model']:+.3f} kg")
-    with st.expander("Errors by held-out group"):
-        st.dataframe(by_group.round(3), width="stretch", hide_index=True)
-    download_name = "demo_held_out_predictions.csv" if bundle["synthetic_demo"] else "field_held_out_predictions.csv"
-    st.download_button("Download held-out predictions", held_out.to_csv(index=False), download_name, "text/csv")
-    with st.expander("Estimate yield for a planned batch"):
-        st.caption("This forecast uses the model fitted to all selected batches after validation.")
-        features = {}
-        for column, label, step in [
-            ("starting_larvae", "Starting larvae", 1), ("temperature", "Temperature (°C)", .5),
-            ("humidity", "Relative humidity (%)", 1.0), ("leaf_quality", "Leaf quality", .5),
-            ("larval_density", "Larval density", .5),
-        ]:
-            low, high = batches[column].min(), batches[column].max()
-            value_type = type(step)
-            features[column] = st.number_input(
-                label, min_value=value_type(low), max_value=value_type(high),
-                value=value_type(batches[column].median()), step=step,
-                key=f"field_{signature[0]}_{column}",
-            )
-        for column in ML.CATEGORICAL:
-            features[column] = st.selectbox(column.title(), sorted(batches[column].unique()),
-                                            key=f"field_{signature[0]}_{column}")
-        estimate = ML.predict_yield_kg(bundle["model"], pd.DataFrame([features]))[0]
-        st.metric("Predicted saleable yield", f"{estimate:,.2f} kg")
-
-
 if load_model() is None:
     st.error("Model files are unavailable. Run the notebook or python sericult_app/train.py.")
     st.html('<span hidden data-sericult-startup="error"></span>')
     st.stop()
 
-# These defaults live in session state because Best case updates the same controls.
-st.session_state.setdefault("temperature", 25.0)
-st.session_state.setdefault("humidity", 68.0)
-st.session_state.setdefault("leaf_quality", 7.0)
-st.session_state.setdefault("larval_density", 4.0)
+# A profile link seeds the controls once. Widget reruns retain any later edits.
+if "profile_preset" not in st.session_state:
+    scenario = st.query_params.get("scenario", "")
+    preset = {}
+    if scenario:
+        examples = json.loads((ML.DATA_DIR / "profile_presets.json").read_text(encoding="utf-8"))
+        preset = examples.get(scenario, {}).get("inputs", {})
+    st.session_state.profile_preset = preset
+preset = st.session_state.profile_preset
+
+# Best case updates the same controls.
+st.session_state.setdefault("temperature", float(preset.get("temperature", 25)))
+st.session_state.setdefault("humidity", float(preset.get("humidity", 68)))
+st.session_state.setdefault("leaf_quality", float(preset.get("leaf_quality", 7)))
+st.session_state.setdefault("larval_density", float(preset.get("larval_density", 4)))
 
 with st.sidebar:
     st.markdown('<div class="brand"><span class="brand-mark">S</span>SeriCult</div>', unsafe_allow_html=True)
@@ -601,23 +646,32 @@ with st.sidebar:
     section("GROWTH_AND_FEEDING")
     leaf = st.slider("Leaf quality", 1.0, 10.0, step=.5, key="leaf_quality",
                      help="Mulberry leaf quality, from 1 (lowest) to 10 (highest).")
-    feeding = st.select_slider("Feedings / day", [2, 3, 4, 5], value=4, key="feeding_frequency",
+    feeding = st.select_slider("Feedings / day", [2, 3, 4, 5], value=preset.get("feeding_frequency", 4),
+                               key="feeding_frequency",
                                help="Number of daily feedings.")
     density = st.slider("Larval density", 1.0, 10.0, step=.5, key="larval_density",
                         help="Crowding, from 1 (lowest) to 10 (highest).")
-    instar = st.slider("Instar duration (days)", 3.0, 7.0, 5.0, .5, key="instar_duration",
+    instar = st.slider("Instar duration (days)", 3.0, 7.0, float(preset.get("instar_duration", 5)), .5,
+                       key="instar_duration",
                        help="Duration of the larval stage in days.")
-    breed = st.selectbox("Breed", ML.BREEDS, index=2, key="breed", help="Silkworm breed recorded for this batch.")
+    breed = st.selectbox("Breed", ML.BREEDS, index=ML.BREEDS.index(preset.get("breed", "hybrid")), key="breed",
+                         help="Silkworm breed recorded for this batch.")
     st.selectbox("Best case goal", list(BEST_CASE_GOALS), format_func=BEST_CASE_GOALS.get, key="best_case_goal")
     st.button("Best case", key="apply_best_case", type="primary", width="stretch", on_click=run_best_case,
               help="Searches temperature, humidity, leaf quality and larval density for the selected goal.")
 
 conditions = dict(temperature=temperature, humidity=humidity, leaf_quality=leaf,
                   feeding_frequency=feeding, larval_density=density, instar_duration=instar, breed=breed)
+profile_url = escape(environ.get("SERICULT_PROFILE_URL", "http://localhost:8088/"), quote=True)
 st.markdown('<div class="status-bar"><span class="micro">SERICULT / REARING CONSOLE</span>'
-            '<span class="chip good"><i class="dot"></i>MODEL ONLINE</span></div>', unsafe_allow_html=True)
+            f'<div class="status-links"><a href="{profile_url}" target="_self">Project website</a>'
+            '<span class="chip good"><i class="dot"></i>MODEL ONLINE</span></div></div>', unsafe_allow_html=True)
 st.markdown('<div class="ops-nav">OPS_NAV</div>', unsafe_allow_html=True)
-pages = ["Predict", "Best settings", "What-if", "CSV upload", "Model results", "About", "Field yield", "Post-harvest"]
+pages = ["Predict", "Best settings", "What-if", "CSV upload", "Model results", "Trading", "About"]
+if st.session_state.get("workspace_nav") not in pages:
+    requested_page = st.query_params.get("page", "")
+    page_by_slug = {name.lower().replace(" ", "-"): name for name in pages}
+    st.session_state.workspace_nav = page_by_slug.get(requested_page, "Predict")
 page = st.radio("Workspace", pages, key="workspace_nav", horizontal=True, label_visibility="collapsed",
                 format_func=lambda name: "[ " + name.upper().replace(" ", "_").replace("-", "_") + " ]")
 
@@ -631,26 +685,12 @@ elif page == "CSV upload":
     csv_page()
 elif page == "Model results":
     results_page()
-elif page == "Field yield":
-    field_yield_page()
-elif page == "Post-harvest":
-    import post_harvest
-    heading("Post-harvest")
-    post_harvest.show()
+elif page == "Trading":
+    import trading
+
+    heading("Trading")
+    trading.show(conditions)
 else:
-    heading("About SeriCult", banner="about")
-    st.write("SeriCult estimates cocoon weight, shell ratio and filament length before rearing begins. "
-             "Its 2,500 batches are synthetic. Real-farm accuracy still needs field validation.")
-    st.subheader("What drives the predictions?")
-    st.write("The simulator favors conditions near 25 °C and 68% humidity. Higher leaf quality helps "
-             "and crowding reduces weight. Feeding frequency, instar duration and breed have no effect "
-             "by design. The fitted forest can still show small variations for them.")
-    st.subheader("How to read the forecast")
-    st.write("A tuned 300-tree forest predicts all three outcomes together. Shell ratio is the fraction "
-             "of cocoon weight in the shell. Grades use predicted cocoon weight.")
-    st.markdown("**Good** ≥ 1.50 g　·　**Average** 1.20 to below 1.50 g　·　**Poor** below 1.20 g")
-    st.write("The tuned weight-only forest reached R² 0.8591. Random noise of 0.08 g limits the "
-             "achievable score to roughly 0.92. The app’s three-output forest reached 0.8540 for weight.")
-    st.caption("Only 47 of 2,000 training batches reached 33 °C. Estimates in this region are less reliable.")
+    about_page()
 
 st.html('<span hidden data-sericult-startup="ready"></span>')

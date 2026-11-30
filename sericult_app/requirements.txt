@@ -1,6 +1,5 @@
 numpy
 pandas
-Pillow
 scikit-learn
 joblib
 shap
@@ -9,3 +8,4 @@ matplotlib
 seaborn
 pytest
 streamlit>=1.64
+altair>=5.5,<7

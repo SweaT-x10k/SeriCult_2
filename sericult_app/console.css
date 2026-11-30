@@ -54,38 +54,26 @@
   overflow: hidden;
   min-height: clamp(6rem, 9vw, 8rem);
   padding: 1rem clamp(1rem, 3vw, 2.5rem);
-  background: var(--raised);
+  background: linear-gradient(110deg, var(--panel) 28%, var(--raised) 70%, var(--mist));
   border: 1px solid var(--line);
   border-radius: 4px;
 }
-.heading-banner--about { min-height: clamp(10rem, 17vw, 14rem); }
-.heading-art { position: absolute; inset: 0 0 0 25%; z-index: -1; overflow: hidden; pointer-events: none; background: var(--steel); }
-.heading-art img {
-  display: block;
-  position: absolute;
-  top: -2%;
-  width: 118%;
-  max-width: none;
-  height: 104%;
-  object-fit: cover;
-  object-position: left 42%;
-  filter: grayscale(1) invert(1);
-  mix-blend-mode: multiply;
-  opacity: .52;
-}
-[data-sericult-theme="dark"] .heading-art img {
-  filter: grayscale(1);
-  mix-blend-mode: screen;
-  opacity: .42;
-}
-.heading-art::after {
+.heading-banner::before {
   content: "";
   position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, var(--raised), transparent 62%), linear-gradient(0deg, color-mix(in srgb, var(--raised) 30%, transparent), transparent 60%);
+  inset: 0 0 0 27%;
+  z-index: -1;
+  pointer-events: none;
+  background: repeating-linear-gradient(132deg, transparent 0 22px,
+    color-mix(in srgb, var(--slate) 34%, transparent) 22px 23px, transparent 23px 40px);
+  mask-image: linear-gradient(90deg, transparent 12%, #000);
 }
-.heading-banner--about .heading-art { left: 18%; }
+.heading-banner p { max-width: 62ch; margin: 0; color: var(--muted); font-size: .94rem; }
+.heading-banner .chip { background: var(--panel); }
+.st-key-settings_controls, .st-key-what_if_controls { background: var(--panel); }
 .status-bar { color: var(--muted); padding-bottom: .7rem; border-bottom: 1px solid var(--line); }
+.status-links { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; }
+.status-links a { color: var(--ink); font-size: .86rem; }
 .chip { display: inline-flex; align-items: center; gap: .45rem; padding: .32rem .55rem; border: 1px solid currentColor; border-radius: 3px; }
 .dot { display: inline-block; width: .45rem; height: .45rem; border-radius: 50%; background: currentColor; }
 .chip.good { background: var(--panel); }
@@ -117,7 +105,7 @@
 [data-testid="stMetricValue"] { font-family: var(--mono); }
 @media (max-width: 720px) {
   .heading-banner { align-content: center; }
-  .heading-art { left: 10%; }
+  .heading-banner::before { opacity: .5; }
   .metric-grid { grid-template-columns: 1fr; }
   .metric-card { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .3rem; }
   .metric-value { grid-row: span 2; margin: 0; }

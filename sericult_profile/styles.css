@@ -223,6 +223,21 @@ body[data-flight="on"] :is(.moth-wing, .moth-body) { display: block; }
 .tools-grid dl > div { border-top: 1px solid var(--rule); padding: .85rem 0; }
 .tools-grid dt { font-weight: 600; }
 .tools-grid dd { margin-top: .45rem; }
+.tools-grid dt a { color: var(--pearl); text-underline-offset: .24em; }
+.trading-preview {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem 2rem;
+  margin-top: 2.5rem;
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  border: 1px solid var(--edge);
+  border-radius: .6rem;
+  background: linear-gradient(125deg, var(--panel), #253c51);
+}
+.trading-preview > div { flex: 1 1 26rem; }
+.trading-preview p { max-width: 65ch; margin-top: .65rem; color: var(--silk); }
 .results { background: linear-gradient(var(--panel), var(--ink)); }
 .results-grid { align-items: start; gap: clamp(1.5rem, 3.5vw, 4rem); grid-template-columns: 1.1fr .9fr; margin-top: 3.2rem; }
 .results-table { min-width: 0; }

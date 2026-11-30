@@ -55,6 +55,11 @@ connectButtons("[data-scenario]", (button) => {
   showValue("#demo-shell", (shell_ratio * 100).toFixed(1), "%");
   showValue("#demo-filament", filament_length.toFixed(0) + " ", "m");
   document.querySelector("#scenario-note").textContent = scenario.note;
+  for (const link of document.querySelectorAll("[data-scenario-link]")) {
+    const destination = new URL(link.href);
+    destination.searchParams.set("scenario", button.dataset.scenario);
+    link.href = destination.href;
+  }
   for (const row of document.querySelectorAll("[data-comparison]")) {
     row.toggleAttribute("data-selected", row.dataset.comparison === button.dataset.scenario);
   }

@@ -1,0 +1,38 @@
+{
+  "baseline": {
+    "inputs": {
+      "temperature": 25,
+      "humidity": 68,
+      "leaf_quality": 7,
+      "feeding_frequency": 4,
+      "larval_density": 4,
+      "instar_duration": 5,
+      "breed": "hybrid"
+    },
+    "note": "All scenarios use a hybrid breed, four feedings per day, and a five-day instar duration."
+  },
+  "cool": {
+    "inputs": {
+      "temperature": 17,
+      "humidity": 68,
+      "leaf_quality": 7,
+      "feeding_frequency": 4,
+      "larval_density": 4,
+      "instar_duration": 5,
+      "breed": "hybrid"
+    },
+    "note": "Only temperature changes from the baseline. All scenarios use a hybrid breed, four feedings per day, and a five-day instar duration."
+  },
+  "hot": {
+    "inputs": {
+      "temperature": 34,
+      "humidity": 50,
+      "leaf_quality": 5,
+      "feeding_frequency": 4,
+      "larval_density": 7,
+      "instar_duration": 5,
+      "breed": "hybrid"
+    },
+    "note": "This scenario changes multiple inputs. Training coverage is sparse at 34 °C."
+  }
+}
